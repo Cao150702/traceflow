@@ -12,16 +12,19 @@ export default function ScanPage() {
   const [result, setResult] = useState<typeof MOCK_PRODUCTS[0] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [scanned, setScanned] = useState(false);
 
-  const handleScan = async () => {
-    if (!productId.trim()) return;
+  const handleScan = async (id?: string) => {
+    const target = id ?? productId.trim();
+    if (!target) return;
     setLoading(true);
     setError('');
+    setScanned(true);
 
     // Simulate scan delay
     await new Promise(r => setTimeout(r, 800));
 
-    const product = MOCK_PRODUCTS.find(p => p.id.toLowerCase() === productId.trim().toLowerCase());
+    const product = MOCK_PRODUCTS.find(p => p.id.toLowerCase() === target.toLowerCase());
     if (!product) {
       setError('Product not found. Please check the ID and try again.');
       setResult(null);
@@ -29,6 +32,13 @@ export default function ScanPage() {
       setResult(product);
     }
     setLoading(false);
+  };
+
+  const handleClear = () => {
+    setProductId('');
+    setResult(null);
+    setError('');
+    setScanned(false);
   };
 
   const transfers = result ? (MOCK_TRANSFERS[result.id] ?? []) : [];
@@ -46,7 +56,7 @@ export default function ScanPage() {
           </div>
 
           {/* Search */}
-          <div className="flex gap-2 mb-8">
+          <div className="flex gap-2 mb-4">
             <input
               type="text"
               value={productId}
@@ -56,7 +66,7 @@ export default function ScanPage() {
               className="flex-1 bg-surface-100/50 border border-gray-800/50 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-500/50"
             />
             <button
-              onClick={handleScan}
+              onClick={() => handleScan()}
               disabled={loading}
               className={cn(
                 'px-6 py-3 rounded-xl text-sm font-medium transition-all',
@@ -67,6 +77,14 @@ export default function ScanPage() {
             >
               {loading ? 'Scanning...' : 'Verify'}
             </button>
+            {scanned && (
+              <button
+                onClick={handleClear}
+                className="px-4 py-3 rounded-xl text-sm text-gray-400 bg-gray-800 hover:bg-gray-700 transition-all"
+              >
+                Clear
+              </button>
+            )}
           </div>
 
           {/* Quick test buttons */}
@@ -74,7 +92,7 @@ export default function ScanPage() {
             {MOCK_PRODUCTS.map(p => (
               <button
                 key={p.id}
-                onClick={() => { setProductId(p.id); }}
+                onClick={() => { setProductId(p.id); handleScan(p.id); }}
                 className="text-xs px-3 py-1.5 rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white transition-all"
               >
                 {p.name.slice(0, 25)}...
