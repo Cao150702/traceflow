@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { RegisterProductSchema } from '@/lib/openai';
-import { generateProductId, generateNFTTokenId } from '@/lib/utils';
+import { generateProductId } from '@/lib/utils';
 import { registerOnChain } from '@/lib/chain';
 
 export async function POST(req: Request) {
@@ -11,14 +11,25 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { name, category, brand, description, manufacturer } = parsed.data;
+    const { name, category, brand, description, manufacturer, purchaseProof } = parsed.data;
+    if (purchaseProof.aiConfidence < 0.65) {
+      return NextResponse.json(
+        { error: 'Purchase proof confidence is below the MVP registration threshold' },
+        { status: 422 }
+      );
+    }
+
     const productId = generateProductId();
 
     // Attempt on-chain registration
     let chainResult = null;
     try {
-      chainResult = await registerOnChain(productId, manufacturer, description);
-    } {
+      chainResult = await registerOnChain(
+        productId,
+        manufacturer,
+        JSON.stringify({ description, proofHash: purchaseProof.proofHash })
+      );
+    } catch {
       // Fallback to off-chain only
     }
 
@@ -33,8 +44,10 @@ export async function POST(req: Request) {
         manufacturer,
         manufacturedAt: new Date().toISOString(),
         nftTokenId: chainResult?.tokenId ?? null,
+        registrationMode: 'purchase-proof-bound',
+        purchaseProof,
         status: 'registered',
-        authenticityScore: 1.0,
+        authenticityScore: purchaseProof.aiConfidence,
         createdAt: new Date().toISOString(),
         qrCodeUrl: `/api/qrcode?data=${encodeURIComponent(productId)}`,
         chainResult: chainResult ? {

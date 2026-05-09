@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     let txHash = null;
     try {
       txHash = await recordTransferOnChain(productId, 'current_owner', to, location);
-    } {
+    } catch {
       // Fallback to off-chain
     }
 

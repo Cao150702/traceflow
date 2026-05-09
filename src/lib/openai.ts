@@ -18,6 +18,13 @@ export const RegisterProductSchema = z.object({
   brand: z.string().min(1, 'Brand is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   manufacturer: z.string().min(1, 'Manufacturer is required'),
+  purchaseProof: z.object({
+    type: z.enum(['invoice', 'order-screenshot', 'receipt']),
+    issuer: z.string().optional(),
+    documentId: z.string().optional(),
+    proofHash: z.string().min(1, 'Purchase proof hash is required'),
+    aiConfidence: z.number().min(0).max(1),
+  }),
 });
 
 export const TransferProductSchema = z.object({

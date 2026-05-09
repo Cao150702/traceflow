@@ -1,3 +1,15 @@
+export type PurchaseProofType = 'invoice' | 'order-screenshot' | 'receipt';
+
+export interface PurchaseProof {
+  type: PurchaseProofType;
+  issuer?: string;
+  documentId?: string;
+  proofHash: string;
+  aiConfidence: number;
+}
+
+export type RegistrationMode = 'purchase-proof-bound';
+
 export interface TracedProduct {
   id: string;
   name: string;
@@ -9,6 +21,8 @@ export interface TracedProduct {
   manufacturedAt: string;
   qrCodeUrl: string;
   nftTokenId: string | null;
+  registrationMode: RegistrationMode;
+  purchaseProof: PurchaseProof;
   status: 'registered' | 'in-transit' | 'delivered' | 'verified';
   authenticityScore: number;
   createdAt: string;
@@ -54,6 +68,7 @@ export interface RegisterProductInput {
   brand: string;
   description: string;
   manufacturer: string;
+  purchaseProof: PurchaseProof;
 }
 
 export interface TransferProductInput {

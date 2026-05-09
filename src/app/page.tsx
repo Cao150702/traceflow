@@ -68,7 +68,7 @@ export default function HomePage() {
           <h2 className="text-xl font-semibold text-white text-center mb-10">How It Works</h2>
           <div className="grid sm:grid-cols-3 gap-6">
             {[
-              { step: '01', title: 'Register', desc: 'Product gets a unique ID, QR code, and optional NFT passport upon registration.' },
+              { step: '01', title: 'Register', desc: 'Product gets a unique ID after invoice, receipt, or order proof reaches the AI confidence threshold.' },
               { step: '02', title: 'Track', desc: 'Every transfer — manufacturing, shipping, retail — is recorded on the immutable ledger.' },
               { step: '03', title: 'Verify', desc: 'Scan the QR code to see the full journey, AI risk analysis, and authenticity score.' },
             ].map(item => (

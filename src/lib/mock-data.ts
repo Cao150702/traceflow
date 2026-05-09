@@ -14,6 +14,14 @@ export const MOCK_PRODUCTS: TracedProduct[] = [
     manufacturedAt: '2025-08-15T00:00:00Z',
     qrCodeUrl: '',
     nftTokenId: '472891',
+    registrationMode: 'purchase-proof-bound',
+    purchaseProof: {
+      type: 'invoice',
+      issuer: 'BeanVault Roastery',
+      documentId: 'INV-BV-2025-0815',
+      proofHash: '0xproof-yirgacheffe-0815',
+      aiConfidence: 0.94,
+    },
     status: 'verified',
     authenticityScore: 0.96,
     createdAt: '2025-08-16T00:00:00Z',
@@ -29,6 +37,14 @@ export const MOCK_PRODUCTS: TracedProduct[] = [
     manufacturedAt: '2025-09-01T00:00:00Z',
     qrCodeUrl: '',
     nftTokenId: '472892',
+    registrationMode: 'purchase-proof-bound',
+    purchaseProof: {
+      type: 'order-screenshot',
+      issuer: 'UniOrigins Store',
+      documentId: 'ORDER-UO-2025-0901',
+      proofHash: '0xproof-uniorigins-0901',
+      aiConfidence: 0.9,
+    },
     status: 'delivered',
     authenticityScore: 0.91,
     createdAt: '2025-09-02T00:00:00Z',
@@ -44,6 +60,14 @@ export const MOCK_PRODUCTS: TracedProduct[] = [
     manufacturedAt: '2025-06-20T00:00:00Z',
     qrCodeUrl: '',
     nftTokenId: null,
+    registrationMode: 'purchase-proof-bound',
+    purchaseProof: {
+      type: 'receipt',
+      issuer: 'Mouser Electronics',
+      documentId: 'RCPT-MSR-2025-0620',
+      proofHash: '0xproof-hackrf-0620',
+      aiConfidence: 0.78,
+    },
     status: 'in-transit',
     authenticityScore: 0.85,
     createdAt: '2025-06-25T00:00:00Z',
@@ -59,6 +83,14 @@ export const MOCK_PRODUCTS: TracedProduct[] = [
     manufacturedAt: '2025-07-10T00:00:00Z',
     qrCodeUrl: '',
     nftTokenId: '472893',
+    registrationMode: 'purchase-proof-bound',
+    purchaseProof: {
+      type: 'invoice',
+      issuer: 'AmiAmi',
+      documentId: 'INV-AA-2025-0710',
+      proofHash: '0xproof-nendoroid-0710',
+      aiConfidence: 0.96,
+    },
     status: 'verified',
     authenticityScore: 0.98,
     createdAt: '2025-07-15T00:00:00Z',
@@ -269,6 +301,15 @@ export function ruleBasedRiskCheck(product: TracedProduct, transfers: TransferRe
   if (!product.nftTokenId) {
     anomalies.push({ type: 'consistency', description: 'No NFT passport issued', severity: 'medium' });
     riskScore += 15;
+  }
+
+  // Check: MVP registration must be bound to a purchase proof
+  if (product.registrationMode !== 'purchase-proof-bound' || !product.purchaseProof?.proofHash) {
+    anomalies.push({ type: 'consistency', description: 'Registration is not bound to a purchase proof', severity: 'high' });
+    riskScore += 25;
+  } else if (product.purchaseProof.aiConfidence < 0.65) {
+    anomalies.push({ type: 'consistency', description: 'Purchase proof AI confidence is below the MVP threshold', severity: 'medium' });
+    riskScore += 20;
   }
 
   // Check: missing on-chain proof
